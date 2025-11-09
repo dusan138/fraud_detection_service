@@ -1,0 +1,42 @@
+services:
+
+  db:
+    image: postgres:15-alpine
+    container_name: ml-service-db
+    environment:
+      - POSTGRES_DB
+      - POSTGRES_USER
+      - POSTGRES_PASSWORD
+    ports:
+      - "5432:5432"
+    volumes:
+      - ml_service_data:/var/lib/postgresql/data
+      - ./sql:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: always
+
+  api:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: ml-service-api
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    volumes:
+      - ./app:/app
+      - ./data:/app/data
+      - ./models:/app/models
+
+
+volumes:
+  ml_service_data:
