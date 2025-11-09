@@ -23,7 +23,7 @@ The project also supports updating with actual outcomes for model evaluation.
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
+   git clone git@github.com:dusan138/fraud_detection_service.git
    cd fraud_detector
    ```
 
